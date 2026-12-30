@@ -22,7 +22,7 @@
 
 ### 2. 免费额度帖翻车实录：发之前先验这三件事
 - evidence:
-  - sources: [Databricks 额度帖（约 10.5 万浏览、640 收藏，观察时点）](https://x.com/airekeblz/status/2137882153887338796) · [作者更正帖](https://x.com/airekeblz/status/2137913321194193300)
+  - sources: [Databricks 额度帖（约 10.5 万浏览、640 收藏，观察时点）](https://x.com/airekeblz/status/2137882153887338796) · [作者更正帖](https://x.com/airekeblz/status/2137913321194193300) · [Databricks 试用官方页面](https://www.databricks.com/try-databricks)
   - demand: 回复与引用区多人反馈"拿到额度却用不了闭源模型"，并质疑模型名单真实性（多条，转述）。
   - cluster: C2（合并"免费额度""模型可用性""作者未核实先发"信号）
   - strength: 8/10（独立性2 + 需求3 + 互动2 + 饱和1）
