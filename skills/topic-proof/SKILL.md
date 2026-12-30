@@ -96,7 +96,8 @@ Evidence strength (0–10), show the breakdown, don't just assert it:
 - Source independence (0–3): same author reposting = 0 extra
 - Demand explicitness (0–3): direct "求X" > complaint > vague interest
 - Engagement signal (0–2): saves/shares/replies relative to niche norms
-- Saturation penalty (0 to −2): everyone already made it = subtract
+- Saturation room (0–2): 2 = few creators have covered this need yet,
+  0 = everyone already made it. Total = sum of the four parts.
 
 ### 5. Shape topics
 For each passing cluster, produce: angle (what's new vs. existing
@@ -106,6 +107,26 @@ skeleton （钩子→证据/演示→行动）, platform fit, and the main risk
 
 ### 6. Report
 Use the output format below. End with the blocked list and limitations.
+
+### 7. Validate (mandatory, deterministic)
+The evidence gate is not a vibe — it is checked by code. Before
+delivering any report:
+
+1. Write the report as JSON following the schema below
+   (see `examples/sample-report.json` in the repo for a full example).
+2. Run: `python3 scripts/validate_report.py <report.json>`
+   (path relative to this skill's folder).
+3. **If the validator exits non-zero, do not deliver.** Fix the report —
+   usually by moving the offending topic to the blocked list with a
+   reason — and re-run until it passes. Never edit scores or invent a
+   second source just to pass; that is exactly the failure this skill
+   exists to prevent.
+4. Show the user the validator's pass/blocked summary with the report.
+
+The validator enforces: ≥2 sources on independent domains, non-empty
+demand, unique cluster per topic (dedup), complete strength parts with
+a consistent total, a reason for every blocked candidate, and stated
+limitations.
 
 ## Output format
 
@@ -119,7 +140,7 @@ Use the output format below. End with the blocked list and limitations.
   - sources: [{标题}]({url}) · [{标题}]({url})
   - demand: 评论区需求转述（{几条/什么平台}）
   - cluster: C{n}（合并了 {m} 条同类信号）
-  - strength: {x}/10（独立性a + 需求b + 互动c − 饱和d）
+  - strength: {x}/10（独立性a + 需求b + 互动c + 饱和空间d）
 - 标题钩子：① … ② …
 - 脚本骨架：钩子… → 演示/证据… → 行动…
 - 平台适配：{小红书图文/抖音口播/B站长视频…及理由}
@@ -132,6 +153,42 @@ Use the output format below. End with the blocked list and limitations.
 - 本报告基于{公开页面+用户粘贴内容}，非实时抓取；互动数为观察时点数据。
 - 评论均为转述，未长引原文。
 ```
+
+## JSON report schema
+
+```json
+{
+  "meta": {"niche": "AI 工具赛道", "date": "2026-12-30",
+           "limitations": "数据来源与局限（必填）"},
+  "topics": [{
+    "title": "选题一句话",
+    "evidence": {
+      "sources": [{"title": "来源标题", "url": "https://…"},
+                  {"title": "另一独立域名来源", "url": "https://…"}],
+      "demand": "评论区需求转述（必填，非空）",
+      "cluster": "C1",
+      "strength": {"independence": 3, "demand": 3, "engagement": 2,
+                   "saturation": 1, "total": 9}
+    },
+    "hooks": ["标题钩子1", "标题钩子2"],
+    "script": "钩子 → 演示/证据 → 行动",
+    "platform": "平台适配与理由",
+    "risk": "主要风险"
+  }],
+  "blocked": [{"title": "被拦截候选", "reason": "拦截原因（必填）"}]
+}
+```
+
+Field rules (enforced by `scripts/validate_report.py`):
+- `evidence.sources`: ≥2 items, valid http(s) URLs, **independent
+  registrable domains** (two posts on the same platform do not count
+  as independent).
+- `evidence.demand`: non-empty paraphrase of explicit comment demand.
+- `evidence.cluster`: unique across topics — one need-cluster, one topic.
+- `evidence.strength`: independence 0–3, demand 0–3, engagement 0–2,
+  saturation 0–2 (2 = low saturation); `total` must equal the sum.
+- `blocked[].reason`: required; the blocked list must explain itself.
+- `meta.limitations`: required in every report.
 
 ## Quality bar
 
